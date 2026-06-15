@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="questions.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .pq-scroll::-webkit-scrollbar { width: 0; height: 0; }
+  .pq-scroll { scrollbar-width: none; }
+  input.pq-in::placeholder { color: #AAB2C5; }
+  @keyframes pqPop { 0%{transform:scale(.9)} 55%{transform:scale(1.05)} 100%{transform:scale(1)} }
+  @keyframes pqUp { 0%{transform:translateY(16px)} 100%{transform:translateY(0)} }
+  @keyframes pqShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+  @keyframes pqSpin { to { transform: rotate(360deg); } }
+  @keyframes pqFloat { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
+</style>
+</helmet>
+
+<div style="min-height:100vh;width:100%;background:#E7EAF4;background-image:radial-gradient(circle at 20% 0%, #EEF0FA 0%, #E2E6F2 55%, #DDE1EF 100%);display:flex;align-items:center;justify-content:center;padding:18px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+  <div style="position:relative;width:100%;max-width:452px;height:min(884px,calc(100vh - 36px));background:#FFFFFF;border-radius:34px;box-shadow:0 30px 80px -28px rgba(28,32,64,.55), 0 2px 0 rgba(255,255,255,.6) inset;overflow:hidden;display:flex;flex-direction:column;">
+
+    <!-- LOADING -->
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;color:#67718C;">
+        <div style="width:46px;height:46px;border:5px solid #E7EAF3;border-top-color:#5B53F0;border-radius:50%;animation:pqSpin .8s linear infinite;"></div>
+        <div style="font-weight:600;">Loading Physics Quest…</div>
+      </div>
+    </sc-if>
+
+    <!-- ================= HOME ================= -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div class="pq-scroll" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;">
+        <div style="padding:26px 22px 18px;background:linear-gradient(140deg,#6058F2 0%,#8B5CF6 100%);color:#fff;border-radius:0 0 28px 28px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-family:'Fredoka',sans-serif;font-weight:700;font-size:30px;letter-spacing:.2px;line-height:1;">Physics Quest</div>
+              <div style="margin-top:7px;font-weight:600;font-size:13px;opacity:.92;">Energy · Motion · Forces — Year 10</div>
+            </div>
+            <button onClick="{{ openFormulas }}" style="flex-shrink:0;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-family:'Plus Jakarta Sans';font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:13px;cursor:pointer;" style-hover="background:rgba(255,255,255,.28)">
+              <span style="font-family:'Fredoka';font-style:italic;font-size:15px;font-weight:600;">ƒ</span> Formulas
+            </button>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:10px;">
+            <div style="flex:1;background:rgba(255,255,255,.16);border-radius:15px;padding:11px 13px;">
+              <div style="font-family:'Fredoka';font-weight:700;font-size:22px;line-height:1;">{{ totalStars }}<span style="font-size:13px;opacity:.7;">/24</span></div>
+              <div style="font-size:11px;font-weight:600;opacity:.9;margin-top:3px;">stars earned</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.16);border-radius:15px;padding:11px 13px;">
+              <div style="font-family:'Fredoka';font-weight:700;font-size:22px;line-height:1;">{{ bestEver }}</div>
+              <div style="font-size:11px;font-weight:600;opacity:.9;margin-top:3px;">best round</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.16);border-radius:15px;padding:11px 13px;">
+              <div style="font-family:'Fredoka';font-weight:700;font-size:22px;line-height:1;">{{ answeredEver }}</div>
+              <div style="font-size:11px;font-weight:600;opacity:.9;margin-top:3px;">solved</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:18px 18px 8px;display:flex;flex-direction:column;gap:11px;">
+          <button onClick="{{ playMixed }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:#F59E0B;color:#2B1A00;border:none;border-radius:20px;padding:16px 20px;cursor:pointer;box-shadow:0 5px 0 #C97E06;font-family:'Plus Jakarta Sans';" style-active="transform:translateY(3px);box-shadow:0 2px 0 #C97E06">
+            <div style="text-align:left;">
+              <div style="font-family:'Fredoka';font-weight:700;font-size:20px;line-height:1;">Quick Play</div>
+              <div style="font-weight:600;font-size:12.5px;opacity:.8;margin-top:4px;">10 mixed questions · solo · adaptive</div>
+            </div>
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 5l9 7-9 7V5z" fill="#2B1A00"/></svg>
+            </div>
+          </button>
+          <button onClick="{{ openMpSetup }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:#6058F2;color:#fff;border:none;border-radius:20px;padding:16px 20px;cursor:pointer;box-shadow:0 5px 0 #3F37D6;font-family:'Plus Jakarta Sans';" style-active="transform:translateY(3px);box-shadow:0 2px 0 #3F37D6">
+            <div style="text-align:left;">
+              <div style="font-family:'Fredoka';font-weight:700;font-size:20px;line-height:1;">Pass &amp; Play</div>
+              <div style="font-weight:600;font-size:12.5px;opacity:.85;margin-top:4px;">2–4 players · same questions · one device</div>
+            </div>
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="#fff" stroke-width="2"/><circle cx="17" cy="9.5" r="2.3" stroke="#fff" stroke-width="2"/><path d="M3.5 19c0-2.9 2.5-4.6 5.5-4.6s5.5 1.7 5.5 4.6M15.2 14.7c2.4.3 4.3 1.8 4.3 4.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </button>
+        </div>
+
+        <div style="padding:6px 18px 4px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-family:'Fredoka';font-weight:600;font-size:15px;color:#16203A;">Choose a topic</div>
+          <div style="font-size:12px;font-weight:600;color:#8089A0;">{{ startedCount }}/8 started</div>
+        </div>
+
+        <div style="padding:8px 18px 4px;display:flex;flex-direction:column;gap:11px;">
+          <sc-for list="{{ zones }}" as="z" hint-placeholder-count="8">
+            <button onClick="{{ z.play }}" style="display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1.5px solid #ECEEF6;border-radius:19px;padding:13px;cursor:pointer;transition:transform .12s, border-color .12s;" style-hover="border-color:#D8DBEC;transform:translateY(-1px)">
+              <div style="{{ z.badgeStyle }}">{{ z.num }}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span style="font-weight:800;font-size:14.5px;color:#16203A;">{{ z.name }}</span>
+                  <span style="{{ z.starStyle }}">{{ z.starText }}</span>
+                </div>
+                <div style="font-weight:500;font-size:12px;color:#7B849A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ z.blurb }}</div>
+                <div style="margin-top:8px;height:6px;border-radius:99px;background:#EEF0F7;overflow:hidden;">
+                  <div style="{{ z.barFillStyle }}"></div>
+                </div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><path d="M9 6l6 6-6 6" stroke="#C2C8D8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ hasScores }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:16px 18px 26px;">
+            <div style="font-family:'Fredoka';font-weight:600;font-size:15px;color:#16203A;margin-bottom:9px;">Top scores</div>
+            <div style="background:#fff;border:1.5px solid #ECEEF6;border-radius:18px;overflow:hidden;">
+              <sc-for list="{{ topScores }}" as="s" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1F3F9;">
+                  <div style="width:24px;font-family:'Fredoka';font-weight:700;font-size:15px;color:#9aa2b6;text-align:center;">{{ s.rank }}</div>
+                  <div style="flex:1;font-weight:700;font-size:13.5px;color:#16203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ s.name }}</div>
+                  <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#5B53F0;">{{ s.score }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ================= QUIZ ================= -->
+    <sc-if value="{{ isQuiz }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;height:100%;">
+        <!-- top bar -->
+        <div style="padding:16px 16px 12px;border-bottom:1px solid #F0F2F8;">
+          <sc-if value="{{ mpActive }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:11px;">
+              <div style="{{ mpPlayerDotStyle }}"></div>
+              <span style="font-weight:800;font-size:14px;color:#16203A;">{{ mpPlayerName }}</span>
+              <span style="font-weight:600;font-size:12px;color:#9AA2B6;">{{ mpTurnText }}</span>
+            </div>
+          </sc-if>
+          <div style="display:flex;align-items:center;gap:11px;">
+            <button onClick="{{ quitToHome }}" style="flex-shrink:0;width:34px;height:34px;border-radius:11px;border:1.5px solid #ECEEF6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" style-hover="background:#F6F7FB">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#6B7488" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </button>
+            <div style="flex:1;height:10px;border-radius:99px;background:#EEF0F7;overflow:hidden;">
+              <div style="{{ progressFillStyle }}"></div>
+            </div>
+            <div style="flex-shrink:0;display:flex;align-items:center;gap:5px;font-weight:700;font-size:12.5px;color:#6B7488;background:#F4F5FA;border-radius:10px;padding:6px 9px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#9AA2B6" stroke-width="2"/><path d="M12 9v4l2.5 2M12 3h0M9 3h6" stroke="#9AA2B6" stroke-width="2" stroke-linecap="round"/></svg>
+              {{ elapsedStr }}
+            </div>
+            <button onClick="{{ openFormulas }}" style="flex-shrink:0;width:34px;height:34px;border-radius:11px;border:1.5px solid #E5E2FB;background:#F3F1FE;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'Fredoka';font-style:italic;font-weight:600;color:#5B53F0;font-size:16px;" style-hover="background:#EBE8FD">ƒ</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:11px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="{{ q.zoneTextStyle }}">{{ q.zoneName }}</span>
+              <span style="font-size:11px;font-weight:700;letter-spacing:2px;color:#C3C8D6;">{{ q.diffDots }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <sc-if value="{{ showCombo }}" hint-placeholder-val="{{ true }}">
+                <span style="display:flex;align-items:center;gap:3px;font-family:'Fredoka';font-weight:700;font-size:12.5px;color:#E8590C;background:#FFF1E6;border:1px solid #FFD8B8;border-radius:9px;padding:4px 8px;">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#F97316"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>{{ comboText }}
+                </span>
+              </sc-if>
+              <span style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#16203A;background:#F4F5FA;border-radius:10px;padding:5px 11px;">{{ scoreText }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- question + answers -->
+        <div class="pq-scroll" style="flex:1;overflow-y:auto;padding:18px 18px 16px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.4px;color:#A3AABC;text-transform:uppercase;">Question {{ qNumText }}</div>
+
+          <sc-if value="{{ q.hasGraph }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:12px;background:#F8F9FD;border:1.5px solid #ECEEF6;border-radius:16px;padding:10px 8px 4px;">
+              <svg viewBox="0 0 300 180" width="100%" style="display:block;">
+                <line x1="40" y1="30" x2="40" y2="150" stroke="#C9CEDC" stroke-width="1.5"/>
+                <line x1="40" y1="150" x2="288" y2="150" stroke="#C9CEDC" stroke-width="1.5"/>
+                <line x1="40" y1="30" x2="288" y2="30" stroke="#EAEDF4" stroke-width="1"/>
+                <polygon points="40,150 100,30 220,30 280,150" fill="#5B53F0" fill-opacity="0.10"/>
+                <polyline points="40,150 100,30 220,30 280,150" fill="none" stroke="#5B53F0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="40" cy="150" r="3.5" fill="#5B53F0"/><circle cx="100" cy="30" r="3.5" fill="#5B53F0"/><circle cx="220" cy="30" r="3.5" fill="#5B53F0"/><circle cx="280" cy="150" r="3.5" fill="#5B53F0"/>
+                <text x="34" y="34" text-anchor="end" font-size="10" fill="#8089A0" font-family="Plus Jakarta Sans">20</text>
+                <text x="34" y="153" text-anchor="end" font-size="10" fill="#8089A0" font-family="Plus Jakarta Sans">0</text>
+                <text x="100" y="164" text-anchor="middle" font-size="10" fill="#8089A0" font-family="Plus Jakarta Sans">10</text>
+                <text x="220" y="164" text-anchor="middle" font-size="10" fill="#8089A0" font-family="Plus Jakarta Sans">30</text>
+                <text x="280" y="164" text-anchor="middle" font-size="10" fill="#8089A0" font-family="Plus Jakarta Sans">40</text>
+                <text x="150" y="178" text-anchor="middle" font-size="10" fill="#A3AABC" font-family="Plus Jakarta Sans">time (s)</text>
+                <text x="14" y="92" text-anchor="middle" font-size="10" fill="#A3AABC" font-family="Plus Jakarta Sans" transform="rotate(-90 14 92)">velocity (m/s)</text>
+              </svg>
+            </div>
+          </sc-if>
+
+          <div style="margin-top:12px;font-family:'Fredoka';font-weight:500;font-size:20.5px;line-height:1.34;color:#161F38;text-wrap:pretty;">{{ q.q }}</div>
+
+          <!-- MCQ -->
+          <sc-if value="{{ q.isMcq }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ q.opts }}" as="opt" hint-placeholder-count="4">
+                <button onClick="{{ opt.onPick }}" style="{{ opt.style }}">
+                  <span style="flex:1;text-align:left;">{{ opt.label }}</span>
+                  <span style="font-family:'Fredoka';font-weight:700;font-size:16px;">{{ opt.mark }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <!-- NUMERIC -->
+          <sc-if value="{{ q.isNum }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px;">
+              <div style="display:flex;gap:10px;align-items:stretch;">
+                <div style="flex:1;display:flex;align-items:center;background:#F6F7FB;border:2px solid {{ numBorder }};border-radius:15px;padding:0 14px;transition:border-color .15s;">
+                  <input class="pq-in" type="text" inputmode="decimal" autocomplete="off" placeholder="Type your answer" value="{{ typed }}" onChange="{{ onType }}" onKeyDown="{{ onKey }}" ref="{{ inputRef }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;border:none;background:transparent;outline:none;font-family:'Fredoka';font-weight:600;font-size:20px;color:#16203A;padding:15px 0;" />
+                  <span style="font-weight:700;font-size:15px;color:#9AA2B6;flex-shrink:0;">{{ q.unit }}</span>
+                </div>
+              </div>
+              <sc-if value="{{ canSubmit }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ submitNum }}" style="margin-top:11px;width:100%;background:#5B53F0;color:#fff;border:none;border-radius:15px;padding:15px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px);box-shadow:0 2px 0 #3F37D6">Check answer</button>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+        <!-- feedback sheet -->
+        <sc-if value="{{ answered }}" hint-placeholder-val="{{ true }}">
+          <div style="border-top:1px solid #EEF0F7;padding:16px 18px 18px;background:{{ fb.sheetBg }};animation:pqUp .26s ease;max-height:54%;overflow-y:auto;" class="pq-scroll">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div style="width:30px;height:30px;border-radius:50%;background:{{ fb.iconBg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ fb.icon }}</div>
+                <div style="font-family:'Fredoka';font-weight:700;font-size:18px;color:{{ fb.titleColor }};">{{ fb.title }}</div>
+              </div>
+              <sc-if value="{{ fb.gained }}" hint-placeholder-val="{{ true }}">
+                <div style="font-family:'Fredoka';font-weight:700;font-size:16px;color:#16B26B;">{{ fb.pointsText }}</div>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{ fb.showCorrect }}" hint-placeholder-val="{{ true }}">
+              <div style="margin-top:10px;font-weight:600;font-size:13.5px;color:#46506A;">Answer: <span style="font-family:'Fredoka';font-weight:700;color:#16203A;">{{ fb.correctText }}</span></div>
+            </sc-if>
+
+            <div style="margin-top:11px;background:rgba(255,255,255,.7);border:1px solid #EAECF4;border-radius:13px;padding:12px 13px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;font-family:'Fredoka';font-weight:600;font-size:13px;color:#5B53F0;background:#EFEDFD;border-radius:8px;padding:4px 9px;margin-bottom:9px;">{{ fb.formula }}</div>
+              <sc-for list="{{ fb.steps }}" as="st" hint-placeholder-count="3">
+                <div style="display:flex;gap:9px;margin-top:7px;">
+                  <div style="flex-shrink:0;width:18px;height:18px;border-radius:50%;background:#EEF0F7;color:#7B849A;font-weight:700;font-size:10.5px;display:flex;align-items:center;justify-content:center;margin-top:1px;">{{ st.n }}</div>
+                  <div style="font-weight:500;font-size:13.5px;line-height:1.45;color:#3D465E;">{{ st.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <button onClick="{{ continueNext }}" style="margin-top:13px;width:100%;background:{{ fb.btnBg }};color:#fff;border:none;border-radius:15px;padding:15px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 {{ fb.btnShadow }};" style-active="transform:translateY(2px)">{{ fb.btnText }}</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ================= RESULT ================= -->
+    <sc-if value="{{ isResult }}" hint-placeholder-val="{{ true }}">
+      <div class="pq-scroll" style="flex:1;overflow-y:auto;padding:26px 20px 24px;display:flex;flex-direction:column;">
+        <div style="text-align:center;">
+          <div style="font-size:13px;font-weight:700;letter-spacing:.5px;color:#A3AABC;text-transform:uppercase;">Round complete</div>
+          <sc-if value="{{ isNewBest }}" hint-placeholder-val="{{ true }}">
+            <div style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#FFF3DC;color:#A86A00;border:1px solid #FFE0A6;border-radius:99px;padding:6px 13px;font-weight:700;font-size:12.5px;animation:pqFloat 2s ease-in-out infinite;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#F59E0B"><path d="M5 4h14v3a5 5 0 01-4 4.9V14l3 4v2H6v-2l3-4v-2.1A5 5 0 015 7V4z"/></svg> New personal best!
+            </div>
+          </sc-if>
+          <div style="font-family:'Fredoka';font-weight:700;font-size:60px;line-height:1;color:#5B53F0;margin-top:12px;animation:pqPop .4s ease;">{{ finalScore }}</div>
+          <div style="font-weight:600;font-size:13.5px;color:#7B849A;margin-top:4px;">points</div>
+        </div>
+
+        <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;">
+          <div style="background:#F6F7FB;border-radius:15px;padding:12px 8px;text-align:center;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#16203A;">{{ correctText }}</div>
+            <div style="font-size:11px;font-weight:600;color:#8089A0;margin-top:2px;">correct</div>
+          </div>
+          <div style="background:#F6F7FB;border-radius:15px;padding:12px 8px;text-align:center;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#16203A;">{{ accuracyText }}</div>
+            <div style="font-size:11px;font-weight:600;color:#8089A0;margin-top:2px;">accuracy</div>
+          </div>
+          <div style="background:#F6F7FB;border-radius:15px;padding:12px 8px;text-align:center;">
+            <div style="font-family:'Fredoka';font-weight:700;font-size:21px;color:#16203A;display:inline-flex;align-items:center;gap:3px;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="#F97316"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>{{ bestStreakText }}</div>
+            <div style="font-size:11px;font-weight:600;color:#8089A0;margin-top:2px;">best streak</div>
+          </div>
+        </div>
+
+        <sc-if value="{{ nameNeeded }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:18px;background:#F3F1FE;border:1.5px solid #E5E2FB;border-radius:17px;padding:14px;">
+            <div style="font-weight:700;font-size:13px;color:#46506A;margin-bottom:9px;">Save your score to the leaderboard</div>
+            <div style="display:flex;gap:9px;">
+              <input class="pq-in" type="text" maxlength="14" placeholder="Your name" value="{{ nameInput }}" onChange="{{ onName }}" onKeyDown="{{ onNameKey }}" style="flex:1;min-width:0;border:2px solid #E5E2FB;background:#fff;border-radius:13px;padding:12px 13px;font-family:'Plus Jakarta Sans';font-weight:700;font-size:14.5px;color:#16203A;outline:none;" />
+              <button onClick="{{ saveName }}" style="flex-shrink:0;background:#5B53F0;color:#fff;border:none;border-radius:13px;padding:0 18px;font-family:'Fredoka';font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px)">Save</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasScores }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+              <div style="font-family:'Fredoka';font-weight:600;font-size:15px;color:#16203A;">Leaderboard</div>
+              <sc-if value="{{ savedShown }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ changeName }}" style="background:none;border:none;color:#8089A0;font-weight:600;font-size:12px;cursor:pointer;text-decoration:underline;">change name</button>
+              </sc-if>
+            </div>
+            <div style="background:#fff;border:1.5px solid #ECEEF6;border-radius:18px;overflow:hidden;">
+              <sc-for list="{{ board }}" as="s" hint-placeholder-count="5">
+                <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1F3F9;background:{{ s.rowBg }};">
+                  <div style="width:24px;font-family:'Fredoka';font-weight:700;font-size:15px;color:{{ s.rankColor }};text-align:center;">{{ s.rank }}</div>
+                  <div style="flex:1;font-weight:700;font-size:13.5px;color:#16203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ s.name }}{{ s.youTag }}</div>
+                  <div style="font-family:'Fredoka';font-weight:700;font-size:15px;color:#5B53F0;">{{ s.score }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px;">
+          <button onClick="{{ playAgain }}" style="width:100%;background:#5B53F0;color:#fff;border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px);box-shadow:0 2px 0 #3F37D6">Play again</button>
+          <button onClick="{{ backHome }}" style="width:100%;background:#fff;color:#46506A;border:1.5px solid #E7EAF3;border-radius:16px;padding:14px;font-family:'Fredoka';font-weight:600;font-size:16px;cursor:pointer;" style-hover="background:#F8F9FC">Back to map</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ================= MP SETUP ================= -->
+    <sc-if value="{{ isMpSetup }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;height:100%;">
+        <div style="padding:18px 18px 14px;border-bottom:1px solid #F0F2F8;display:flex;align-items:center;gap:11px;">
+          <button onClick="{{ backHome }}" style="flex-shrink:0;width:34px;height:34px;border-radius:11px;border:1.5px solid #ECEEF6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" style-hover="background:#F6F7FB">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#6B7488" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div>
+            <div style="font-family:'Fredoka';font-weight:700;font-size:20px;color:#16203A;line-height:1;">Pass &amp; Play</div>
+            <div style="font-size:12px;font-weight:600;color:#8089A0;margin-top:3px;">Everyone answers the same questions</div>
+          </div>
+        </div>
+        <div class="pq-scroll" style="flex:1;overflow-y:auto;padding:18px;">
+          <div style="font-weight:800;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#A3AABC;margin-bottom:10px;">Players</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ mpPlayers }}" as="p" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #ECEEF6;border-radius:15px;padding:10px 12px;">
+                <div style="{{ p.dotStyle }}"></div>
+                <input class="pq-in" type="text" maxlength="14" placeholder="{{ p.placeholder }}" value="{{ p.name }}" onChange="{{ p.onName }}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans';font-weight:700;font-size:15px;color:#16203A;" />
+                <sc-if value="{{ p.canRemove }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ p.onRemove }}" style="flex-shrink:0;width:28px;height:28px;border-radius:9px;border:1.5px solid #F0DDE0;background:#FDF1F2;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#D2566A" stroke-width="2.4" stroke-linecap="round"/></svg>
+                  </button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ mpCanAdd }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ mpAddPlayer }}" style="margin-top:10px;width:100%;border:1.5px dashed #CBD0E0;background:#F8F9FC;color:#5B6480;border-radius:14px;padding:12px;font-family:'Fredoka';font-weight:600;font-size:14px;cursor:pointer;" style-hover="background:#F2F4F9">+ Add player</button>
+          </sc-if>
+
+          <div style="font-weight:800;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#A3AABC;margin:22px 0 10px;">Topic</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <sc-for list="{{ mpModes }}" as="m" hint-placeholder-count="9">
+              <button onClick="{{ m.onPick }}" style="{{ m.style }}">{{ m.label }}</button>
+            </sc-for>
+          </div>
+
+          <div style="font-weight:800;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#A3AABC;margin:22px 0 10px;">Questions each</div>
+          <div style="display:flex;gap:8px;">
+            <sc-for list="{{ mpCounts }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.onPick }}" style="{{ c.style }}">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding:14px 18px 18px;border-top:1px solid #F0F2F8;">
+          <button onClick="{{ startMatch }}" style="width:100%;background:#6058F2;color:#fff;border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px);box-shadow:0 2px 0 #3F37D6">Start match</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ================= HANDOFF ================= -->
+    <sc-if value="{{ isHandoff }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;padding:18px 20px 22px;">
+        <div style="display:flex;justify-content:flex-end;">
+          <button onClick="{{ mpQuit }}" style="background:none;border:none;color:#9AA2B6;font-family:'Plus Jakarta Sans';font-weight:700;font-size:12.5px;cursor:pointer;padding:6px;">End match</button>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+          <div style="font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#A3AABC;">Pass the device to</div>
+          <div style="{{ hoAvatarStyle }}">{{ hoInitial }}</div>
+          <div style="font-family:'Fredoka';font-weight:700;font-size:30px;color:#16203A;margin-top:14px;line-height:1;">{{ hoName }}</div>
+          <div style="font-weight:600;font-size:13.5px;color:#7B849A;margin-top:7px;">{{ hoTurnText }}</div>
+          <button onClick="{{ hoStart }}" style="margin-top:26px;background:#6058F2;color:#fff;border:none;border-radius:16px;padding:15px 34px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px);box-shadow:0 2px 0 #3F37D6">I'm ready — start</button>
+        </div>
+        <sc-if value="{{ hoHasStandings }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="font-weight:800;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#A3AABC;margin-bottom:8px;">Scores so far</div>
+            <div style="background:#fff;border:1.5px solid #ECEEF6;border-radius:15px;overflow:hidden;">
+              <sc-for list="{{ hoStandings }}" as="s" hint-placeholder-count="1">
+                <div style="{{ s.rowStyle }}">
+                  <div style="{{ s.dotStyle }}"></div>
+                  <div style="flex:1;font-weight:700;font-size:13px;color:#16203A;">{{ s.name }}</div>
+                  <div style="font-family:'Fredoka';font-weight:700;font-size:14px;color:#5B53F0;">{{ s.score }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ================= PODIUM ================= -->
+    <sc-if value="{{ isPodium }}" hint-placeholder-val="{{ true }}">
+      <div class="pq-scroll" style="flex:1;overflow-y:auto;padding:26px 20px 22px;display:flex;flex-direction:column;">
+        <div style="text-align:center;">
+          <div style="font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#A3AABC;">Match results</div>
+          <div style="font-family:'Fredoka';font-weight:700;font-size:25px;color:#16203A;margin-top:10px;display:inline-flex;align-items:center;gap:9px;animation:pqPop .4s ease;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#F59E0B"><path d="M5 19h14v2H5v-2zM3 6l4.5 3L12 3l4.5 6L21 6l-1.6 11H4.6L3 6z"/></svg>
+            {{ winnerName }} wins!
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ standings }}" as="s" hint-placeholder-count="3">
+            <div style="{{ s.rowStyle }}">
+              <div style="{{ s.rankBadgeStyle }}">{{ s.medal }}</div>
+              <div style="{{ s.avatarStyle }}">{{ s.initial }}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:15px;color:#16203A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ s.name }}</div>
+                <div style="font-weight:600;font-size:12px;color:#8089A0;margin-top:2px;">{{ s.detail }}</div>
+              </div>
+              <div style="font-family:'Fredoka';font-weight:700;font-size:22px;color:{{ s.scoreColor }};">{{ s.score }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px;">
+          <button onClick="{{ mpPlayAgain }}" style="width:100%;background:#6058F2;color:#fff;border:none;border-radius:16px;padding:16px;font-family:'Fredoka';font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #3F37D6;" style-active="transform:translateY(2px);box-shadow:0 2px 0 #3F37D6">Rematch</button>
+          <button onClick="{{ mpHome }}" style="width:100%;background:#fff;color:#46506A;border:1.5px solid #E7EAF3;border-radius:16px;padding:14px;font-family:'Fredoka';font-weight:600;font-size:16px;cursor:pointer;" style-hover="background:#F8F9FC">Back to map</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ================= FORMULA DRAWER ================= -->
+    <sc-if value="{{ showFormulas }}" hint-placeholder-val="{{ true }}">
+      <div onClick="{{ closeFormulas }}" style="position:absolute;inset:0;background:rgba(20,24,46,.42);z-index:30;"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:26px 26px 0 0;max-height:88%;display:flex;flex-direction:column;animation:pqUp .28s ease;box-shadow:0 -16px 40px -16px rgba(20,24,46,.4);">
+        <div style="padding:16px 20px 12px;border-bottom:1px solid #F0F2F8;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-family:'Fredoka';font-weight:700;font-size:19px;color:#16203A;">Formula &amp; Data Sheet</div>
+            <div style="font-size:12px;font-weight:600;color:#8089A0;margin-top:2px;">Always available — peek any time</div>
+          </div>
+          <button onClick="{{ closeFormulas }}" style="width:34px;height:34px;border-radius:11px;border:1.5px solid #ECEEF6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#6B7488" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="pq-scroll" style="overflow-y:auto;padding:14px 18px 26px;">
+          <sc-for list="{{ formulaGroups }}" as="g" hint-placeholder-count="4">
+            <div style="margin-bottom:16px;">
+              <div style="font-weight:800;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:{{ g.color }};margin-bottom:8px;">{{ g.title }}</div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <sc-for list="{{ g.items }}" as="f" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F8F9FD;border:1px solid #EEF0F7;border-radius:12px;padding:11px 13px;">
+                    <span style="font-weight:600;font-size:13px;color:#46506A;">{{ f.name }}</span>
+                    <span style="font-family:'Fredoka';font-weight:600;font-size:15px;color:#16203A;white-space:nowrap;">{{ f.formula }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { rev: 0 };
+
+  // ---------- lifecycle ----------
+  componentDidMount() {
+    this.screen = 'home';
+    this.ready = false;
+    this.showFormulas = false;
+    this.session = null;
+    this.answered = false;
+    this.typed = '';
+    this.nameInput = '';
+    this.inputRef = React.createRef();
+    this._focusPending = false;
+
+    this.MP_COLORS = [
+      { dot:'#6058F2', soft:'#EFEEFD', text:'#4B43D6' },
+      { dot:'#F08A24', soft:'#FDEEDD', text:'#C56A0E' },
+      { dot:'#21A65A', soft:'#E1F4E9', text:'#157A40' },
+      { dot:'#E04C8A', soft:'#FCE4EF', text:'#B53170' },
+    ];
+    this.mp = null;
+    this.mpStandings = null;
+    this.mpSetup = { names: ['', ''], mode: 'mixed', count: 10 };
+
+    this.ZONES = [
+      { key:'vectors', num:1, name:'Vectors & Scalars', blurb:'Magnitude, direction & displacement', accent:'#6C5CE7', tint:'#ECEAFC' },
+      { key:'speed', num:2, name:'Speed, Distance & Time', blurb:'v = s / t and unit conversions', accent:'#2D7FF0', tint:'#E4EFFD' },
+      { key:'accel', num:3, name:'Acceleration & Motion', blurb:'v=u+at, v²=u²+2as, s=ut+½at²', accent:'#0FB5AE', tint:'#DFF5F4' },
+      { key:'graphs', num:4, name:'Velocity–Time Graphs', blurb:'Gradient, area & reading graphs', accent:'#21A65A', tint:'#E1F4E9' },
+      { key:'newton', num:5, name:"Newton's Laws & Forces", blurb:'F = ma, weight & inertia', accent:'#F08A24', tint:'#FDEEDD' },
+      { key:'types', num:6, name:'Energy Types', blurb:'Kinetic, potential & their forms', accent:'#E04C8A', tint:'#FCE4EF' },
+      { key:'energycalc', num:7, name:'Energy Calculations', blurb:'Ep = mgh and Ek = ½mv²', accent:'#8B5CF6', tint:'#F0E9FE' },
+      { key:'conservation', num:8, name:'Conservation & Efficiency', blurb:'Energy conserved · % efficiency', accent:'#E0A209', tint:'#FBF1D6' },
+    ];
+
+    this.mastery = this._load('pq_mastery_v1', {});
+    this.playerName = this._load('pq_name', '');
+    this.scores = this._load('pq_scores_v1', []);
+
+    let tries = 0;
+    const boot = () => {
+      if (window.PQ_QUESTIONS) {
+        this.allQ = window.PQ_QUESTIONS;
+        this.ready = true;
+        this.refresh();
+      } else if (tries++ < 80) {
+        setTimeout(boot, 50);
+      } else {
+        this.allQ = [];
+        this.ready = true;
+        this.refresh();
+      }
+    };
+    boot();
+
+    this._timer = setInterval(() => {
+      if (this.screen === 'quiz' && this.session && !this.answered) this.refresh();
+    }, 250);
+  }
+  componentWillUnmount() { clearInterval(this._timer); }
+  componentDidUpdate() {
+    if (this._focusPending && this.inputRef && this.inputRef.current) {
+      this._focusPending = false;
+      try { this.inputRef.current.focus(); } catch(e) {}
+    }
+  }
+
+  // ---------- storage ----------
+  _load(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e) { return fb; } }
+  _save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+  refresh() { this.setState(s => ({ rev: s.rev + 1 })); }
+
+  // ---------- helpers ----------
+  zoneMeta(key) { return this.ZONES.find(z => z.key === key) || this.ZONES[0]; }
+  shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  starsFor(correct) { return correct >= 12 ? 3 : correct >= 7 ? 2 : correct >= 3 ? 1 : 0; }
+  masteryOf(key) { const m = this.mastery[key] || { correct: 0, attempted: 0 }; return m; }
+
+  // ---------- session flow ----------
+  startSession(mode) {
+    this.lastMode = mode;
+    this.session = { mode, asked: [], idx: 0, total: 10, score: 0, streak: 0, bestStreak: 0, correct: 0, diff: 1 };
+    this.roundTs = null;
+    this.savedShown = false;
+    this.screen = 'quiz';
+    this.pickNext();
+  }
+
+  pickNext() {
+    const s = this.session;
+    let q;
+    if (s.fixedQs) {
+      q = s.fixedQs[s.idx];
+    } else {
+      const inMode = qq => s.mode === 'mixed' ? true : qq.zone === s.mode;
+      let pool = this.allQ.filter(qq => inMode(qq) && !s.asked.includes(qq.id));
+      if (pool.length === 0) { s.asked = []; pool = this.allQ.filter(inMode); }
+      let tier = pool.filter(qq => qq.diff === s.diff);
+      if (tier.length === 0) tier = pool;
+      q = tier[Math.floor(Math.random() * tier.length)];
+      s.asked.push(q.id);
+    }
+    this.current = this.processQ(q);
+    this.answered = false;
+    this.chosen = null;
+    this.typed = '';
+    this.qStart = Date.now();
+    this.answerElapsed = 0;
+    if (this.current.isNum) this._focusPending = true;
+    this.refresh();
+  }
+
+  processQ(q) {
+    const zm = this.zoneMeta(q.zone);
+    const o = {
+      raw: q, zone: q.zone, zoneName: zm.name, accent: zm.accent,
+      zoneTextStyle: `font-weight:800;font-size:13px;color:${zm.accent}`,
+      diffDots: q.diff === 1 ? '\u25CF\u25CB\u25CB' : q.diff === 2 ? '\u25CF\u25CF\u25CB' : '\u25CF\u25CF\u25CF',
+      q: q.q, hasGraph: !!q.graph, unit: q.unit || '',
+      isMcq: q.type === 'mcq', isNum: q.type === 'num',
+    };
+    if (o.isMcq) {
+      o.correctLabel = q.options[q.correct];
+      o.shuffled = this.shuffle(q.options);
+    }
+    this.decorate(o);
+    return o;
+  }
+
+  optStyleStr(bg, border, color, weight) {
+    return `display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:${bg};border:2px solid ${border};border-radius:15px;padding:15px 16px;cursor:pointer;font-family:'Plus Jakarta Sans';font-weight:${weight};font-size:14.5px;color:${color};transition:transform .1s, background .12s, border-color .12s;`;
+  }
+
+  decorate(o) {
+    if (!o.isMcq) return;
+    const answered = this.answered;
+    o.opts = o.shuffled.map(label => {
+      let style, mark = '';
+      if (!answered) {
+        style = this.optStyleStr('#fff', '#E7EAF3', '#2A3450', '600') + 'box-shadow:0 2px 0 #EEF0F7;';
+      } else if (label === o.correctLabel) {
+        style = this.optStyleStr('#E7F7EE', '#16B26B', '#0B6E40', '700'); mark = '\u2713';
+      } else if (label === this.chosen) {
+        style = this.optStyleStr('#FDEAEC', '#F0455A', '#B0263A', '700'); mark = '\u2717';
+      } else {
+        style = this.optStyleStr('#F8F9FC', '#EEF0F7', '#A7AEBF', '600');
+      }
+      return { label, mark, style, onPick: answered ? (() => {}) : (() => this.chooseOption(label)) };
+    });
+  }
+
+  // ---------- answering ----------
+  chooseOption(label) {
+    if (this.answered) return;
+    this.chosen = label;
+    this.evaluate(label === this.current.correctLabel, label);
+  }
+  onType(e) { this.typed = e.target.value; this.refresh(); }
+  onKey(e) { if (e.key === 'Enter') this.submitNum(); }
+  submitNum() {
+    if (this.answered) return;
+    const raw = (this.typed || '').toString().replace(/,/g, '').replace(/\s/g, '');
+    if (raw === '') return;
+    const val = parseFloat(raw);
+    const q = this.current.raw;
+    const tol = q.tol != null ? q.tol : Math.max(Math.abs(q.correct) * 0.02, 0.02);
+    const ok = isFinite(val) && Math.abs(val - q.correct) <= tol;
+    this.given = raw;
+    this.evaluate(ok, raw);
+  }
+
+  evaluate(ok, given) {
+    const s = this.session, q = this.current.raw;
+    this.answerElapsed = (Date.now() - this.qStart) / 1000;
+    let pts = 0;
+    if (ok) {
+      const base = 40 + q.diff * 30;
+      const speed = Math.max(0, Math.round(18 - this.answerElapsed)) * 4;
+      s.streak += 1;
+      const mult = 1 + Math.min(s.streak - 1, 5) * 0.15;
+      pts = Math.round((base + speed) * mult);
+      s.score += pts; s.correct += 1;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+      s.diff = Math.min(3, s.diff + (s.streak % 2 === 0 ? 1 : 0));
+    } else {
+      s.streak = 0;
+      s.diff = Math.max(1, s.diff - 1);
+    }
+    // mastery (solo only — don't pollute progress with other players' answers)
+    if (s.mode !== 'mp') {
+      const m = this.mastery[q.zone] || { correct: 0, attempted: 0 };
+      m.attempted += 1; if (ok) m.correct += 1;
+      this.mastery[q.zone] = m; this._save('pq_mastery_v1', this.mastery);
+    }
+
+    this.answered = true;
+    this.lastPoints = pts;
+    this.lastOk = ok;
+    this.decorate(this.current);
+    this.refresh();
+  }
+
+  continueNext() {
+    const s = this.session;
+    s.idx += 1;
+    if (s.idx >= s.total) {
+      if (s.mode === 'mp') this.finishMpTurn();
+      else this.finish();
+    } else this.pickNext();
+  }
+
+  finish() {
+    const s = this.session;
+    this.finalAcc = Math.round((s.correct / s.total) * 100);
+    const prevBest = this.scores.reduce((mx, e) => Math.max(mx, e.score), 0);
+    this.isNewBest = s.score > prevBest && s.score > 0;
+    this.roundTs = null; this.savedShown = false;
+    this.nameInput = this.playerName || '';
+    this.screen = 'result';
+    if (this.playerName) this.saveResult(this.playerName);
+    this.refresh();
+  }
+
+  // ---------- leaderboard ----------
+  saveResult(name) {
+    name = (name || 'Player').toString().trim().slice(0, 14) || 'Player';
+    this.playerName = name; this._save('pq_name', name);
+    const s = this.session;
+    if (this.roundTs) {
+      const e = this.scores.find(x => x.ts === this.roundTs);
+      if (e) e.name = name;
+    } else {
+      this.roundTs = Date.now();
+      this.scores.push({ ts: this.roundTs, name, score: s.score, acc: this.finalAcc });
+    }
+    this.scores.sort((a, b) => b.score - a.score);
+    this.scores = this.scores.slice(0, 50);
+    this._save('pq_scores_v1', this.scores);
+    this.savedShown = true;
+    this.refresh();
+  }
+  onName(e) { this.nameInput = e.target.value; this.refresh(); }
+  onNameKey(e) { if (e.key === 'Enter') this.saveResult(this.nameInput); }
+  saveName() { this.saveResult(this.nameInput); }
+  changeName() { this.roundTs = this.roundTs; this.savedShown = false; this.refresh(); }
+
+  // ---------- nav ----------
+  openFormulas() { this.showFormulas = true; this.refresh(); }
+  closeFormulas() { this.showFormulas = false; this.refresh(); }
+  quitToHome() {
+    if (this.session && this.session.mode === 'mp') { this.mpQuit(); return; }
+    this.session = null; this.screen = 'home'; this.refresh();
+  }
+  backHome() { this.screen = 'home'; this.refresh(); }
+  playAgain() { this.startSession(this.lastMode || 'mixed'); }
+
+  fmtTime(sec) { const s = Math.floor(sec); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  // ---------- multiplayer (pass & play) ----------
+  openMpSetup() { this.mpSetup = { names: ['', ''], mode: 'mixed', count: 10 }; this.screen = 'mpsetup'; this.refresh(); }
+  mpAddPlayer() { if (this.mpSetup.names.length < 4) { this.mpSetup.names.push(''); this.refresh(); } }
+  mpRemovePlayer(i) { if (this.mpSetup.names.length > 2) { this.mpSetup.names.splice(i, 1); this.refresh(); } }
+  mpSetName(i, e) { this.mpSetup.names[i] = e.target.value; this.refresh(); }
+  mpSetMode(m) { this.mpSetup.mode = m; this.refresh(); }
+  mpSetCount(n) { this.mpSetup.count = n; this.refresh(); }
+
+  buildMpQuestions(mode, count) {
+    const inMode = q => mode === 'mixed' ? true : q.zone === mode;
+    const pool = this.shuffle(this.allQ.filter(inMode));
+    return pool.slice(0, Math.min(count, pool.length));
+  }
+
+  startMatch() {
+    const su = this.mpSetup;
+    const players = su.names.map((nm, i) => ({
+      name: (nm || '').trim().slice(0, 14) || ('Player ' + (i + 1)),
+      ci: i, score: 0, correct: 0, total: 0, bestStreak: 0, played: false,
+    }));
+    const order = this.buildMpQuestions(su.mode, su.count);
+    this.mp = { players, order, current: 0, mode: su.mode };
+    this.mpStandings = null;
+    this.screen = 'handoff';
+    this.refresh();
+  }
+
+  startMpTurn() {
+    const order = this.mp.order;
+    this.session = { mode: 'mp', fixedQs: order, idx: 0, total: order.length, score: 0, streak: 0, bestStreak: 0, correct: 0, diff: 1, player: this.mp.current };
+    this.screen = 'quiz';
+    this.pickNext();
+  }
+
+  finishMpTurn() {
+    const s = this.session, p = this.mp.players[this.mp.current];
+    p.score = s.score; p.correct = s.correct; p.total = s.total; p.bestStreak = s.bestStreak; p.played = true;
+    this.mp.current += 1;
+    if (this.mp.current < this.mp.players.length) {
+      this.session = null;
+      this.screen = 'handoff';
+    } else {
+      this.mpStandings = this.mp.players.slice().sort((a, b) => b.score - a.score || b.correct - a.correct);
+      this.session = null;
+      this.screen = 'mppodium';
+    }
+    this.refresh();
+  }
+
+  mpQuit() { this.mp = null; this.session = null; this.mpStandings = null; this.screen = 'home'; this.refresh(); }
+  mpHome() { this.mpQuit(); }
+  mpPlayAgain() {
+    if (!this.mp) return;
+    this.mp.players.forEach(p => { p.score = 0; p.correct = 0; p.total = 0; p.bestStreak = 0; p.played = false; });
+    this.mp.order = this.buildMpQuestions(this.mp.mode, this.mp.order.length);
+    this.mp.current = 0;
+    this.mpStandings = null;
+    this.screen = 'handoff';
+    this.refresh();
+  }
+
+  mpRenderVals(v) {
+    v.isMpSetup = this.ready && this.screen === 'mpsetup';
+    v.isHandoff = this.ready && this.screen === 'handoff';
+    v.isPodium = this.ready && this.screen === 'mppodium';
+    v.openMpSetup = () => this.openMpSetup();
+    v.mpQuit = () => this.mpQuit();
+
+    // setup
+    const su = this.mpSetup || { names: ['', ''], mode: 'mixed', count: 10 };
+    v.mpPlayers = su.names.map((nm, i) => {
+      const c = this.MP_COLORS[i];
+      return {
+        name: nm,
+        placeholder: 'Player ' + (i + 1),
+        dotStyle: `flex-shrink:0;width:26px;height:26px;border-radius:50%;background:${c.dot};`,
+        canRemove: su.names.length > 2,
+        onName: e => this.mpSetName(i, e),
+        onRemove: () => this.mpRemovePlayer(i),
+      };
+    });
+    v.mpCanAdd = su.names.length < 4;
+    v.mpAddPlayer = () => this.mpAddPlayer();
+    const chip = (sel, accent) => `border:2px solid ${sel ? accent : '#E7EAF3'};background:${sel ? accent : '#fff'};color:${sel ? '#fff' : '#46506A'};border-radius:12px;padding:9px 14px;font-family:'Plus Jakarta Sans';font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;`;
+    const modes = [{ key: 'mixed', label: 'Mixed' }].concat(this.ZONES.map(z => ({ key: z.key, label: z.name })));
+    v.mpModes = modes.map(m => ({ label: m.label, onPick: () => this.mpSetMode(m.key), style: chip(su.mode === m.key, '#6058F2') }));
+    v.mpCounts = [5, 10, 15].map(n => ({ label: n + ' Qs', onPick: () => this.mpSetCount(n), style: chip(su.count === n, '#6058F2') }));
+    v.startMatch = () => this.startMatch();
+
+    // handoff
+    if (v.isHandoff && this.mp) {
+      const i = this.mp.current, p = this.mp.players[i], c = this.MP_COLORS[i];
+      v.hoName = p.name;
+      v.hoInitial = (p.name || 'P').trim().charAt(0).toUpperCase();
+      v.hoAvatarStyle = `width:88px;height:88px;border-radius:50%;background:${c.soft};color:${c.text};display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:40px;margin-top:20px;`;
+      v.hoTurnText = 'Player ' + (i + 1) + ' of ' + this.mp.players.length + ' · ' + this.mp.order.length + ' questions';
+      v.hoStart = () => this.startMpTurn();
+      const done = this.mp.players.filter(pl => pl.played).slice().sort((a, b) => b.score - a.score);
+      v.hoHasStandings = done.length > 0;
+      v.hoStandings = done.map(pl => ({
+        name: pl.name, score: pl.score,
+        rowStyle: `display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid #F1F3F9;`,
+        dotStyle: `flex-shrink:0;width:16px;height:16px;border-radius:50%;background:${this.MP_COLORS[pl.ci].dot};`,
+      }));
+    } else {
+      v.hoStandings = [];
+    }
+
+    // podium
+    if (v.isPodium && this.mpStandings) {
+      const medals = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'];
+      v.winnerName = this.mpStandings[0].name;
+      v.standings = this.mpStandings.map((s, i) => {
+        const c = this.MP_COLORS[s.ci], win = i === 0;
+        return {
+          name: s.name, score: s.score,
+          detail: s.correct + '/' + s.total + ' correct · streak ' + s.bestStreak,
+          medal: i < 3 ? medals[i] : String(i + 1),
+          initial: (s.name || 'P').trim().charAt(0).toUpperCase(),
+          scoreColor: win ? '#E0A209' : '#5B53F0',
+          rowStyle: `display:flex;align-items:center;gap:12px;background:${win ? '#FFFBF0' : '#fff'};border:1.5px solid ${win ? '#FCE4A6' : '#ECEEF6'};border-radius:16px;padding:13px;`,
+          rankBadgeStyle: `flex-shrink:0;width:28px;text-align:center;font-family:'Fredoka';font-weight:700;font-size:18px;color:#6B7488;`,
+          avatarStyle: `flex-shrink:0;width:42px;height:42px;border-radius:50%;background:${c.soft};color:${c.text};display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:18px;`,
+        };
+      });
+      v.mpPlayAgain = () => this.mpPlayAgain();
+      v.mpHome = () => this.mpHome();
+    } else {
+      v.standings = [];
+    }
+  }
+
+  // ---------- render ----------
+  renderVals() {
+    const loading = !this.ready;
+    const v = {
+      loading,
+      isHome: this.ready && this.screen === 'home',
+      isQuiz: this.ready && this.screen === 'quiz',
+      isResult: this.ready && this.screen === 'result',
+      showFormulas: this.showFormulas,
+      openFormulas: () => this.openFormulas(),
+      closeFormulas: () => this.closeFormulas(),
+      formulaGroups: this.formulaGroups(),
+      mpActive: false,
+    };
+
+    // HOME
+    let totalStars = 0, started = 0;
+    v.zones = this.ZONES.map(z => {
+      const m = this.masteryOf(z.key);
+      const st = this.starsFor(m.correct);
+      totalStars += st; if (m.attempted > 0) started++;
+      const pct = Math.min(100, Math.round((m.correct / 12) * 100));
+      return {
+        num: z.num, name: z.name, blurb: z.blurb,
+        badgeStyle: `flex-shrink:0;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:20px;background:${z.tint};color:${z.accent}`,
+        starStyle: `font-size:12px;letter-spacing:1px;color:${z.accent}`,
+        starText: '\u2605'.repeat(st) + '\u2606'.repeat(3 - st),
+        barFillStyle: `height:100%;width:${Math.max(pct, m.attempted > 0 ? 6 : 0)}%;background:${z.accent};border-radius:99px;transition:width .4s;`,
+        play: () => this.startSession(z.key),
+      };
+    });
+    v.totalStars = totalStars;
+    v.startedCount = started;
+    v.bestEver = this.scores.reduce((mx, e) => Math.max(mx, e.score), 0);
+    v.answeredEver = Object.values(this.mastery).reduce((a, m) => a + (m.attempted || 0), 0);
+    v.playMixed = () => this.startSession('mixed');
+    v.hasScores = this.scores.length > 0;
+    v.topScores = this.scores.slice(0, 3).map((e, i) => ({ rank: i + 1, name: e.name, score: e.score }));
+
+    // QUIZ
+    if (v.isQuiz && this.session && this.current) {
+      const s = this.session, q = this.current;
+      v.q = q;
+      this.decorate(q);
+      v.qNumText = (s.idx + 1) + ' of ' + s.total;
+      v.scoreText = s.score;
+      v.progressFillStyle = `height:100%;width:${Math.round((s.idx / s.total) * 100)}%;background:#5B53F0;border-radius:99px;transition:width .35s;`;
+      v.showCombo = s.streak >= 2;
+      v.comboText = 'x' + s.streak;
+      const el = this.answered ? this.answerElapsed : (Date.now() - this.qStart) / 1000;
+      v.elapsedStr = this.fmtTime(el);
+      v.answered = this.answered;
+      v.typed = this.typed;
+      v.onType = e => this.onType(e);
+      v.onKey = e => this.onKey(e);
+      v.submitNum = () => this.submitNum();
+      v.inputRef = this.inputRef;
+      v.inputDisabled = this.answered;
+      v.canSubmit = !this.answered && (this.typed || '').toString().trim() !== '';
+      v.numBorder = this.answered ? (this.lastOk ? '#16B26B' : '#F0455A') : '#E7EAF3';
+      v.quitToHome = () => this.quitToHome();
+      v.continueNext = () => this.continueNext();
+      v.mpActive = s.mode === 'mp';
+      if (v.mpActive && this.mp) {
+        const pl = this.mp.players[s.player], c = this.MP_COLORS[pl.ci];
+        v.mpPlayerName = pl.name;
+        v.mpPlayerDotStyle = `flex-shrink:0;width:18px;height:18px;border-radius:50%;background:${c.dot};`;
+        v.mpTurnText = '· Player ' + (s.player + 1) + ' of ' + this.mp.players.length;
+      }
+
+      if (this.answered) {
+        const ok = this.lastOk;
+        const correctText = q.isMcq ? q.correctLabel : (this.fmtNum(q.raw.correct) + (q.unit ? ' ' + q.unit : ''));
+        v.fb = {
+          sheetBg: ok ? '#F2FBF6' : '#FEF5F6',
+          iconBg: ok ? '#16B26B' : '#F0455A',
+          icon: ok ? this.svgCheck() : this.svgCross(),
+          title: ok ? this.praise() : 'Not quite',
+          titleColor: ok ? '#0B6E40' : '#B0263A',
+          gained: ok && this.lastPoints > 0,
+          pointsText: '+' + this.lastPoints,
+          showCorrect: !ok,
+          correctText,
+          formula: q.raw.formula || '',
+          steps: (q.raw.steps || []).map((t, i) => ({ n: i + 1, text: t })),
+          btnBg: ok ? '#16B26B' : '#5B53F0',
+          btnShadow: ok ? '#0E9259' : '#3F37D6',
+          btnText: (s.idx + 1 >= s.total) ? (s.mode === 'mp' ? 'Finish turn' : 'See results') : 'Continue',
+        };
+      } else {
+        v.fb = { steps: [] };
+      }
+    } else {
+      v.q = { opts: [], steps: [] };
+      v.fb = { steps: [] };
+    }
+
+    // RESULT
+    if (v.isResult && this.session) {
+      const s = this.session;
+      v.finalScore = s.score;
+      v.correctText = s.correct + '/' + s.total;
+      v.accuracyText = this.finalAcc + '%';
+      v.bestStreakText = s.bestStreak;
+      v.isNewBest = this.isNewBest;
+      v.nameNeeded = !this.savedShown;
+      v.savedShown = this.savedShown;
+      v.nameInput = this.nameInput;
+      v.onName = e => this.onName(e);
+      v.onNameKey = e => this.onNameKey(e);
+      v.saveName = () => this.saveName();
+      v.changeName = () => this.changeName();
+      v.hasScores = this.scores.length > 0;
+      v.board = this.scores.slice(0, 8).map((e, i) => {
+        const you = e.ts === this.roundTs;
+        return {
+          rank: i + 1, name: e.name, score: e.score,
+          youTag: you ? '  (you)' : '',
+          rowBg: you ? '#F3F1FE' : '#fff',
+          rankColor: i === 0 ? '#E0A209' : i === 1 ? '#9AA2B6' : i === 2 ? '#C58A4B' : '#B8BECC',
+        };
+      });
+      v.playAgain = () => this.playAgain();
+      v.backHome = () => this.backHome();
+    }
+
+    this.mpRenderVals(v);
+    return v;
+  }
+
+  fmtNum(n) {
+    if (Math.abs(n) >= 100000 || (Math.abs(n) < 0.001 && n !== 0)) return n.toExponential(2);
+    return (Math.round(n * 1000) / 1000).toString();
+  }
+  praise() { const a = ['Correct!', 'Nailed it!', 'Spot on!', 'Brilliant!', 'Yes!']; return a[Math.floor(Math.random() * a.length)]; }
+  svgCheck() { return React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none' }, React.createElement('path', { d: 'M5 13l4 4L19 7', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })); }
+  svgCross() { return React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none' }, React.createElement('path', { d: 'M7 7l10 10M17 7L7 17', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round' })); }
+
+  formulaGroups() {
+    return [
+      { title: 'Motion', color: '#2D7FF0', items: [
+        { name: 'Average speed', formula: 'v = s / t' },
+        { name: 'Final velocity', formula: 'v = u + at' },
+        { name: 'No-time equation', formula: 'v² = u² + 2as' },
+        { name: 'Displacement', formula: 's = ut + ½at²' },
+        { name: 'Acceleration', formula: 'a = (v − u) / t' },
+      ]},
+      { title: 'Forces', color: '#F08A24', items: [
+        { name: "Newton's 2nd Law", formula: 'F = ma' },
+        { name: 'Weight', formula: 'W = mg' },
+        { name: '1st Law', formula: 'inertia — no net F ⇒ no change' },
+        { name: '3rd Law', formula: 'action = reaction' },
+      ]},
+      { title: 'Energy', color: '#8B5CF6', items: [
+        { name: 'Gravitational PE', formula: 'Ep = mgh' },
+        { name: 'Kinetic energy', formula: 'Ek = ½mv²' },
+        { name: 'Conservation', formula: 'Ep ⇄ Ek (total constant)' },
+        { name: 'Efficiency', formula: '= useful ÷ input × 100%' },
+      ]},
+      { title: 'Constants & Prefixes', color: '#0FB5AE', items: [
+        { name: 'Gravity on Earth', formula: 'g = 9.8 m/s²' },
+        { name: 'Tonne', formula: '1 t = 1000 kg' },
+        { name: 'km/h → m/s', formula: '÷ 3.6' },
+        { name: 'kilo / milli', formula: '10³ / 10⁻³' },
+        { name: 'mega / micro', formula: '10⁶ / 10⁻⁶' },
+      ]},
+    ];
+  }
+}
+</script>
+</body>
+</html>
